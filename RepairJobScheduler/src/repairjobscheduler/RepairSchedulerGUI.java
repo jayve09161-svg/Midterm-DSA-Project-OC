@@ -9,12 +9,15 @@ package repairjobscheduler;
  * @author ASUS
  */
 import java.awt.Color;
+import java.io.IOException;
 import javax.swing.JOptionPane;
 
 public class RepairSchedulerGUI extends javax.swing.JFrame {
 
     private final RepairQueue queue = new RepairQueue();
+    private final RepairJobStorage jobStorage = new RepairJobStorage();
     private int nextJobNumber = 1;
+    private boolean storageReady;
 
 
     /**
@@ -22,9 +25,23 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
      */
     public RepairSchedulerGUI() {
         initComponents();
+        loadJobs();
         setSize(820, 520);
         setLocationRelativeTo(null);
         refreshDisplay();
+    }
+
+    private void loadJobs() {
+        try {
+            RepairJobStorage.State savedState = jobStorage.load();
+            for (int i = 0; i < savedState.jobs.length; i++) {
+                queue.enqueue(savedState.jobs[i]);
+            }
+            nextJobNumber = savedState.nextJobNumber;
+            storageReady = true;
+        } catch (IOException ex) {
+            showError("Could not load saved jobs: " + ex.getMessage());
+        }
     }
 
     private void refreshDisplay() {
@@ -69,6 +86,11 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
     }
 
     private void registerJob() {
+        if (!storageReady) {
+            showError("Saved jobs could not be loaded; no changes were made.");
+            return;
+        }
+
         String name = nameField.getText().trim();
         String contact = contactField.getText().trim();
         String device = deviceField.getText().trim();
@@ -84,8 +106,22 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
 
         String id = makeJobId(nextJobNumber);
+        RepairJob job = new RepairJob(id, name, contact, device, issue);
+        RepairJob[] currentJobs = queue.toArray();
+        RepairJob[] updatedJobs = new RepairJob[currentJobs.length + 1];
+        for (int i = 0; i < currentJobs.length; i++) {
+            updatedJobs[i] = currentJobs[i];
+        }
+        updatedJobs[updatedJobs.length - 1] = job;
+        try {
+            jobStorage.save(updatedJobs, nextJobNumber + 1);
+        } catch (IOException ex) {
+            showError("Could not save the job: " + ex.getMessage());
+            return;
+        }
+
         nextJobNumber++;
-        queue.enqueue(new RepairJob(id, name, contact, device, issue));
+        queue.enqueue(job);
         nameField.setText("");
         contactField.setText("");
         deviceField.setText("");
@@ -97,11 +133,29 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
     }
 
     private void processNext() {
-        RepairJob job = queue.dequeue();
-        if (job == null) {
+        if (!storageReady) {
+            showError("Saved jobs could not be loaded; no changes were made.");
+            return;
+        }
+
+        RepairJob nextJob = queue.peek();
+        if (nextJob == null) {
             showError("No pending jobs to process.");
             return;
         }
+        RepairJob[] currentJobs = queue.toArray();
+        RepairJob[] updatedJobs = new RepairJob[currentJobs.length - 1];
+        for (int i = 1; i < currentJobs.length; i++) {
+            updatedJobs[i - 1] = currentJobs[i];
+        }
+        try {
+            jobStorage.save(updatedJobs, nextJobNumber);
+        } catch (IOException ex) {
+            showError("Could not save the queue: " + ex.getMessage());
+            return;
+        }
+
+        RepairJob job = queue.dequeue();
         refreshDisplay();
         showOk("Processing " + job.getJobId() + " (" + job.getCustomerName() + ")");
         JOptionPane.showMessageDialog(this,

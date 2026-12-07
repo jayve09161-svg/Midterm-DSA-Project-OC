@@ -34,7 +34,7 @@ public class RepairQueue {
         size++;
 
 }
-            public RepairJob dequeue() {
+        public RepairJob dequeue() {
         if (isEmpty()) {
             return null;
         }
@@ -55,6 +55,20 @@ public class RepairQueue {
     public RepairJob peek() {
         return isEmpty() ? null : front.data;
     }
+
+    /** Snapshot of pending jobs in processing order. */
+    public RepairJob[] toArray() {
+        RepairJob[] jobs = new RepairJob[size];
+        JobNode current = front;
+        int index = 0;
+        while (current != null) {
+            jobs[index] = current.data;
+            index++;
+            current = current.next;
+        }
+        return jobs;
+    }
+
     public RepairJob searchById(String id) {
         JobNode current = front;
         while (current != null) {
