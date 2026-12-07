@@ -17,6 +17,26 @@ public class loginFrame extends javax.swing.JFrame {
      */
     public loginFrame() {
         initComponents();
+        jButton1.addActionListener(evt -> login());
+        setLocationRelativeTo(null);
+    }
+
+    private void login() {
+        String username = jTextField1.getText().trim();
+        char[] enteredPassword = jPasswordField1.getPassword();
+        boolean validLogin = "admin".equals(username)
+                && java.util.Arrays.equals(enteredPassword, "12345".toCharArray());
+        java.util.Arrays.fill(enteredPassword, '\0');
+
+        if (!validLogin) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Invalid username or password.", "Login Failed",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        new RepairSchedulerGUI().setVisible(true);
+        dispose();
     }
 
     /**
