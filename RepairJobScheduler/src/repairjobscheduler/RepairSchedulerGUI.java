@@ -16,6 +16,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
 
     private final RepairQueue queue = new RepairQueue();
     private final RepairJobStorage jobStorage = new RepairJobStorage();
+    private RepairJob[] processedJobs = new RepairJob[0];
     private int nextJobNumber = 1;
     private boolean storageReady;
 
@@ -37,6 +38,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
             for (int i = 0; i < savedState.jobs.length; i++) {
                 queue.enqueue(savedState.jobs[i]);
             }
+            processedJobs = savedState.processedJobs;
             nextJobNumber = savedState.nextJobNumber;
             storageReady = true;
         } catch (IOException ex) {
@@ -114,7 +116,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
         updatedJobs[updatedJobs.length - 1] = job;
         try {
-            jobStorage.save(updatedJobs, nextJobNumber + 1);
+            jobStorage.save(updatedJobs, processedJobs, nextJobNumber + 1);
         } catch (IOException ex) {
             showError("Could not save the job: " + ex.getMessage());
             return;
@@ -148,14 +150,24 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         for (int i = 1; i < currentJobs.length; i++) {
             updatedJobs[i - 1] = currentJobs[i];
         }
+
+        // Build the new history before saving so the pending and processed lists stay in sync.
+        RepairJob[] updatedProcessedJobs = new RepairJob[processedJobs.length + 1];
+        for (int i = 0; i < processedJobs.length; i++) {
+            updatedProcessedJobs[i] = processedJobs[i];
+        }
+        updatedProcessedJobs[updatedProcessedJobs.length - 1] = nextJob;
+
         try {
-            jobStorage.save(updatedJobs, nextJobNumber);
+            jobStorage.save(updatedJobs, updatedProcessedJobs, nextJobNumber);
         } catch (IOException ex) {
             showError("Could not save the queue: " + ex.getMessage());
             return;
         }
 
+        // Only remove the job from the queue after its move to history is safely saved.
         RepairJob job = queue.dequeue();
+        processedJobs = updatedProcessedJobs;
         refreshDisplay();
         showOk("Processing " + job.getJobId() + " (" + job.getCustomerName() + ")");
         JOptionPane.showMessageDialog(this,
@@ -183,6 +195,18 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
     }
 
+    private void showProcessedJobs() {
+        if (!storageReady) {
+            showError("Saved jobs could not be loaded; processed history is unavailable.");
+            return;
+        }
+
+        ProcessedJobsFrame historyFrame = new ProcessedJobsFrame();
+        historyFrame.setProcessedJobs(processedJobs);
+        historyFrame.setLocationRelativeTo(this);
+        historyFrame.setVisible(true);
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -206,6 +230,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         processBtn = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         searchField = new javax.swing.JTextField();
+        jButton1 = new javax.swing.JButton();
         searchBtn = new javax.swing.JButton();
         pendingPanel = new javax.swing.JPanel();
         nextLabel = new javax.swing.JLabel();
@@ -220,7 +245,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         formPanel.setBackground(new java.awt.Color(0, 255, 255));
         formPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Register Repair Job"));
         formPanel.setPreferredSize(new java.awt.Dimension(280, 400));
-        formPanel.setLayout(new java.awt.GridLayout(13, 1, 0, 4));
+        formPanel.setLayout(new java.awt.GridLayout(14, 1, 0, 4));
 
         lblName.setText("Customer name:");
         formPanel.add(lblName);
@@ -255,6 +280,10 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
 
         searchField.addActionListener(this::searchFieldActionPerformed);
         formPanel.add(searchField);
+
+        jButton1.setText("Processed Jobs");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+        formPanel.add(jButton1);
 
         searchBtn.setText("Search");
         searchBtn.addActionListener(this::searchBtnActionPerformed);
@@ -313,6 +342,10 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         searchJob();
     }//GEN-LAST:event_searchBtnActionPerformed
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        showProcessedJobs();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -343,6 +376,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
     private javax.swing.JTextField deviceField;
     private javax.swing.JPanel formPanel;
     private javax.swing.JTextField issueField;
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JScrollBar jScrollBar1;
     private javax.swing.JScrollPane jScrollPane1;
