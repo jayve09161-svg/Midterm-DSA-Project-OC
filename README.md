@@ -3,14 +3,15 @@
 IT20: Data Structures and Algorithms | Midterm Mini-Project | S.Y. 2026-2027
 Institute for Computer Studies
 
-A Java Swing desktop application for a computer repair shop. It registers repair jobs, shows the pending jobs, processes the next repair, and searches a job by its ID. The jobs are stored in a **queue (first in, first out) that we coded by hand from a singly linked list**. No `java.util` classes, Java Collections or built-in search functions are used.
+A Java Swing desktop application for a computer repair shop. It registers repair jobs, shows pending jobs, processes the next repair, lists processed jobs in a separate history window, and searches pending jobs by ID. The pending jobs are stored in a **queue (first in, first out) that we coded by hand from a singly linked list**. No `java.util` classes, Java Collections or built-in search functions are used.
 
 ## Features
 
 1. **Register a repair job.** Enter the customer name, contact number, device and issue. The app creates a job ID automatically (`JOB-001`, `JOB-002`, ...) and adds the job to the back of the queue.
 2. **Display pending jobs.** The list shows every waiting job in processing order, and a line above it shows the next repair and how many jobs are pending.
-3. **Process the next repair.** Removes the job at the front of the queue and shows its details.
-4. **Search by job ID.** A manual linear search through the stored jobs. The status bar shows **FOUND** (with the job and its queue position) or **NOT FOUND**. The search is not case-sensitive, so `job-002` finds `JOB-002`.
+3. **Process the next repair.** Moves the job at the front of the queue into processed-job history and shows its details.
+4. **View processed jobs.** Opens a separate window listing processed jobs and their details.
+5. **Search by job ID.** A manual linear search through pending jobs. The status bar shows **FOUND** (with the job and its queue position) or **NOT FOUND**. The search is not case-sensitive, so `job-002` finds `JOB-002`.
 
 ### Input validation
 
@@ -51,7 +52,9 @@ RepairJobScheduler/
     RepairJob.java           record of one repair job
     JobNode.java             one node of the linked list
     RepairQueue.java         the queue and the manual search
-    RepairSchedulerGUI.java  Swing window (with RepairSchedulerGUI.form)
+    RepairJobStorage.java    saves pending and processed jobs
+    RepairSchedulerGUI.java  main Swing window (with RepairSchedulerGUI.form)
+    ProcessedJobsFrame.java  processed-job history window (with its .form)
   nbproject/, build.xml      NetBeans project files
 ```
 
@@ -76,8 +79,9 @@ RepairJobScheduler/
 1. Fill in the four fields on the left and click **Register Job**. The job appears in the pending list.
 2. Register a few jobs. They are numbered `JOB-001`, `JOB-002`, `JOB-003`.
 3. Type a job ID in the search box (for example `JOB-002`) and click **Search**.
-4. Click **Process Next Repair**. The oldest job leaves the queue, and a window shows its details.
-5. Search for the processed job again. It now says **NOT FOUND**, because it is no longer in the queue.
+4. Click **Process Next Repair**. The oldest job leaves the queue, is saved to processed history, and a window shows its details.
+5. Click **Processed Jobs** to open the history window and review processed job details. The history is saved when the app closes and loaded the next time it opens.
+6. Searching for a processed job says **NOT FOUND**, because search checks pending jobs only.
 
 ## Testing
 
@@ -88,14 +92,15 @@ We tested the queue and the window by hand:
 - Three valid jobs become `JOB-001`, `JOB-002` and `JOB-003`.
 - Search finds an existing ID (in any letter case) and says NOT FOUND for an unknown ID.
 - Process Next Repair removes `JOB-001` first (first in, first out).
-- Searching for a processed job says NOT FOUND.
+- Processed Jobs lists jobs that were moved from the queue by Process Next Repair.
+- Processed-job history remains available after closing and reopening the app.
+- Searching for a processed job says NOT FOUND because search checks pending jobs only.
 - Processing an empty queue shows a message and does not crash.
 
 ## Limitations
 
-- Data is kept in memory only, so all jobs are lost when the app is closed.
-- Job numbers start again at `JOB-001` each time the app opens.
-- Processed jobs are not kept, so they cannot be searched afterwards.
+- Pending and processed jobs, as well as the next job number, are saved under `.repairjobscheduler` in the user's home folder.
+- Search checks pending jobs only; processed jobs can be reviewed in the history window but are not searchable.
 
 ## Team and roles
 
