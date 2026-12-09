@@ -5,7 +5,7 @@
 package repairjobscheduler;
 
 /**
- *
+ * A linked FIFO queue that stores repair jobs in the order they were registered.
  * @author ASUS EXPERTBOOK
  */
 public class RepairQueue {

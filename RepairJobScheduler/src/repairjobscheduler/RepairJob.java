@@ -5,7 +5,7 @@
 package repairjobscheduler;
 
 /**
- *
+ * Holds the identifying and repair details for one customer's job.
  * @author ASUS EXPERTBOOK
  */
 public class RepairJob {
@@ -15,6 +15,7 @@ public class RepairJob {
     private final String deviceType;
     private final String issue;
 
+    /** Creates a repair job from its ID, customer contact, device, and issue details. */
     public RepairJob(String jobId, String customerName, String contactNumber,
                      String deviceType, String issue) {
         this.jobId = jobId;
@@ -24,22 +25,32 @@ public class RepairJob {
         this.issue = issue;
     }
 
+    /** Returns this repair job's unique ID. */
     public String getJobId(){ 
         return jobId; 
     }
+
+    /** Returns the customer's name associated with this repair job. */
     public String getCustomerName(){ 
         return customerName; 
     }
+
+    /** Returns the customer's contact number. */
     public String getContactNumber(){ 
         return contactNumber; 
     }
+
+    /** Returns the type of device submitted for repair. */
     public String getDeviceType(){ 
         return deviceType; 
     }
+
+    /** Returns the reported issue that needs repair. */
     public String getIssue(){ 
         return issue; 
     }
 
+    /** Formats the job details as a single pipe-separated line for display. */
     @Override
     public String toString() {
         return jobId + " | " + customerName + " | " + contactNumber

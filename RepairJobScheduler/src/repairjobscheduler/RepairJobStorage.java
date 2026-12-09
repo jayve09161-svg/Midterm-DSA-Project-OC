@@ -7,15 +7,18 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+/** Reads and writes pending jobs and processed history in the user's data folder. */
 final class RepairJobStorage {
     private static final int FILE_VERSION = 2;
     private final File file;
 
+    /** Sets the saved-jobs file location in the user's home directory. */
     RepairJobStorage() {
         File folder = new File(System.getProperty("user.home"), ".repairjobscheduler");
         file = new File(folder, "pending-jobs.dat");
     }
 
+    /** Loads pending jobs, processed history, and the next ID number from disk. */
     State load() throws IOException {
         if (!file.exists()) {
             return new State(new RepairJob[0], new RepairJob[0], 1);
@@ -54,11 +57,13 @@ final class RepairJobStorage {
         }
     }
 
+    /** Reads one job's fields in the order used by the storage file format. */
     private RepairJob readJob(DataInputStream input) throws IOException {
         return new RepairJob(input.readUTF(), input.readUTF(), input.readUTF(),
                 input.readUTF(), input.readUTF());
     }
 
+    /** Saves pending jobs, processed history, and the next job number to disk. */
     void save(RepairJob[] jobs, RepairJob[] processedJobs, int nextJobNumber) throws IOException {
         File folder = file.getParentFile();
         if (!folder.exists() && !folder.mkdirs()) {
@@ -78,6 +83,7 @@ final class RepairJobStorage {
         }
     }
 
+    /** Writes each job's fields to the data file in a consistent order. */
     private void writeJobs(DataOutputStream output, RepairJob[] jobs) throws IOException {
         for (int i = 0; i < jobs.length; i++) {
             RepairJob job = jobs[i];
@@ -89,11 +95,13 @@ final class RepairJobStorage {
         }
     }
 
+    /** Groups the data loaded from storage, including the next job number. */
     static final class State {
         final RepairJob[] jobs;
         final RepairJob[] processedJobs;
         final int nextJobNumber;
 
+        /** Creates a storage result containing both job lists and the next ID number. */
         State(RepairJob[] jobs, RepairJob[] processedJobs, int nextJobNumber) {
             this.jobs = jobs;
             this.processedJobs = processedJobs;

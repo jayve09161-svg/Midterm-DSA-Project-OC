@@ -21,9 +21,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
     private boolean storageReady;
 
 
-    /**
-     * RepairSchedulerGUI
-     */
+    /** Initializes the scheduler, restores saved jobs, and prepares the display. */
     public RepairSchedulerGUI() {
         initComponents();
         loadJobs();
@@ -32,6 +30,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         refreshDisplay();
     }
 
+    /** Restores saved jobs and history; reports an error if the file cannot be loaded. */
     private void loadJobs() {
         try {
             RepairJobStorage.State savedState = jobStorage.load();
@@ -46,6 +45,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
     }
 
+    /** Updates the pending-job list and the label showing the next job and queue size. */
     private void refreshDisplay() {
         pendingArea.setText(queue.toDisplayString());
         RepairJob next = queue.peek();
@@ -57,16 +57,19 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
     }
 
+    /** Displays a successful operation message using the status label's success color. */
     private void showOk(String msg) {
         statusLabel.setForeground(new Color(0, 120, 0));
         statusLabel.setText(" " + msg);
     }
 
+    /** Displays an error message using the status label's error color. */
     private void showError(String msg) {
         statusLabel.setForeground(Color.RED);
         statusLabel.setText(" " + msg);
     }
 
+    /** Builds a job ID with a numeric portion padded to at least three digits. */
     private String makeJobId(int n) {
         String num = "" + n;
         while (num.length() < 3) {
@@ -75,6 +78,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         return "JOB-" + num;
     }
 
+    /** Checks that a contact number contains between 7 and 11 digits. */
     private boolean isValidContact(String s) {
         if (s.length() < 7 || s.length() > 11) {
             return false;
@@ -87,6 +91,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         return true;
     }
 
+    /** Validates the form, saves a new job, and adds it to the end of the queue. */
     private void registerJob() {
         if (!storageReady) {
             showError("Saved jobs could not be loaded; no changes were made.");
@@ -134,6 +139,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
 
     }
 
+    /** Saves the next queued job as processed, then removes it from the pending queue. */
     private void processNext() {
         if (!storageReady) {
             showError("Saved jobs could not be loaded; no changes were made.");
@@ -179,6 +185,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
                 "Process Next Repair", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /** Finds a pending job by the entered ID and reports its queue position. */
     private void searchJob() {
         String id = searchField.getText().trim().toUpperCase();
         if (id.length() == 0) {
@@ -195,6 +202,7 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         }
     }
 
+    /** Opens the history window with the jobs that have already been processed. */
     private void showProcessedJobs() {
         if (!storageReady) {
             showError("Saved jobs could not be loaded; processed history is unavailable.");
@@ -319,36 +327,35 @@ public class RepairSchedulerGUI extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /** Leaves Enter in the name field without triggering a separate action. */
     private void nameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_nameFieldActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_nameFieldActionPerformed
 
+    /** Leaves Enter in the search field to the Search button's action. */
     private void searchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchFieldActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_searchFieldActionPerformed
 
+    /** Runs job registration when the Register Job button is pressed. */
     private void registerBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerBtnActionPerformed
         registerJob();
-        // TODO add your handling code here:
     }//GEN-LAST:event_registerBtnActionPerformed
 
+    /** Processes the next queued repair when the button is pressed. */
     private void processBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_processBtnActionPerformed
-        // TODO add your handling code here:
         processNext();
     }//GEN-LAST:event_processBtnActionPerformed
 
+    /** Searches pending jobs when the Search button is pressed. */
     private void searchBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchBtnActionPerformed
-        // TODO add your handling code here:
         searchJob();
     }//GEN-LAST:event_searchBtnActionPerformed
 
+    /** Opens the processed-jobs history when its button is pressed. */
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         showProcessedJobs();
     }//GEN-LAST:event_jButton1ActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
+    /** Starts the scheduler window on Swing's event-dispatch thread. */
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
