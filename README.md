@@ -3,14 +3,14 @@
 IT20: Data Structures and Algorithms | Midterm Mini-Project | S.Y. 2026-2027
 Institute for Computer Studies
 
-A Java Swing desktop application for a computer repair shop. It registers repair jobs, shows pending jobs, processes the next repair, lists processed jobs in a separate history window, and searches pending jobs by ID. The pending jobs are stored in a **queue (first in, first out) that we coded by hand from a singly linked list**. No `java.util` classes, Java Collections or built-in search functions are used.
+A Java Swing desktop application for a computer repair shop. It registers repair jobs, shows pending jobs, processes the next repair, lists and sorts processed jobs in a separate history window, and searches pending jobs by ID. The pending jobs are stored in a **queue (first in, first out) that we coded by hand from a singly linked list**. The queue search and processed-job insertion sort are implemented manually. The app uses a few Java utility classes for tasks such as copying arrays and comparing jobs, but does not use Java Collections for its queue.
 
 ## Features
 
 1. **Register a repair job.** Enter the customer name, contact number, device and issue. The app creates a job ID automatically (`JOB-001`, `JOB-002`, ...) and adds the job to the back of the queue.
 2. **Display pending jobs.** The list shows every waiting job in processing order, and a line above it shows the next repair and how many jobs are pending.
 3. **Process the next repair.** Moves the job at the front of the queue into processed-job history and shows its details.
-4. **View processed jobs.** Opens a separate window listing processed jobs and their details.
+4. **View and sort processed jobs.** Opens a separate history window listing processed jobs and their details. Sort by customer name (case-insensitive) or by job ID (in numeric order, such as `JOB-002` before `JOB-010`). Both options use the project's insertion sort and sort a copy so the stored history order is unchanged.
 5. **Search by job ID.** A manual linear search through pending jobs. The status bar shows **FOUND** (with the job and its queue position) or **NOT FOUND**. The search is not case-sensitive, so `job-002` finds `JOB-002`.
 
 ### Input validation
@@ -41,6 +41,7 @@ front                                   rear
 | `searchById(id)` | Manual linear search by job ID (Search) | O(n) |
 | `positionOf(id)` | Position in the line, or -1 if not found | O(n) |
 | `toDisplayString()` | Builds the text for the pending list | O(n) |
+| Insertion sort | Sorts a copy of processed jobs by customer name or ID | O(n^2) |
 
 **Why linear search?** A linked list has no index, so binary search cannot jump to the middle. The search walks the real stored nodes from the front and does not read the text shown on the screen.
 
@@ -54,6 +55,7 @@ RepairJobScheduler/
     RepairQueue.java         the queue and the manual search
     RepairJobStorage.java    saves pending and processed jobs
     RepairSchedulerGUI.java  main Swing window (with RepairSchedulerGUI.form)
+    loginFrame.java          login window (with loginFrame.form)
     ProcessedJobsFrame.java  processed-job history window (with its .form)
   nbproject/, build.xml      NetBeans project files
 ```
@@ -72,16 +74,17 @@ RepairJobScheduler/
 2. Open NetBeans and choose **File > Open Project**.
 3. Select the `RepairJobScheduler` folder inside the clone and click **Open Project**.
 4. If NetBeans shows **Project Problems**, click **Resolve Problems...** and choose your JDK.
-5. Right-click `RepairSchedulerGUI.java` and choose **Run File** (Shift+F6).
+5. Run the project to open the login window, or right-click `loginFrame.java` and choose **Run File** (Shift+F6).
 
 ## How to use the app
 
-1. Fill in the four fields on the left and click **Register Job**. The job appears in the pending list.
-2. Register a few jobs. They are numbered `JOB-001`, `JOB-002`, `JOB-003`.
-3. Type a job ID in the search box (for example `JOB-002`) and click **Search**.
-4. Click **Process Next Repair**. The oldest job leaves the queue, is saved to processed history, and a window shows its details.
-5. Click **Processed Jobs** to open the history window and review processed job details. The history is saved when the app closes and loaded the next time it opens.
-6. Searching for a processed job says **NOT FOUND**, because search checks pending jobs only.
+1. Log in using the configured credentials: username `admin` and password `12345`.
+2. Fill in the four fields on the left and click **Register Job**. The job appears in the pending list.
+3. Register a few jobs. They are numbered `JOB-001`, `JOB-002`, `JOB-003`.
+4. Type a job ID in the search box (for example `JOB-002`) and click **Search**.
+5. Click **Process Next Repair**. The oldest job leaves the queue, is saved to processed history, and a window shows its details.
+6. Click **Processed Jobs** to open the history window and review job details. Use **sort by name** or **sort by ID** to reorder the displayed history; this does not change the stored processing order. Job history is saved as jobs are processed and loaded the next time the app opens.
+7. Searching for a processed job says **NOT FOUND**, because search checks pending jobs only.
 
 ## Testing
 
@@ -93,6 +96,7 @@ We tested the queue and the window by hand:
 - Search finds an existing ID (in any letter case) and says NOT FOUND for an unknown ID.
 - Process Next Repair removes `JOB-001` first (first in, first out).
 - Processed Jobs lists jobs that were moved from the queue by Process Next Repair.
+- Sorting processed jobs by name and ID displays the expected order and does not change the original history order.
 - Processed-job history remains available after closing and reopening the app.
 - Searching for a processed job says NOT FOUND because search checks pending jobs only.
 - Processing an empty queue shows a message and does not crash.
